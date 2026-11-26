@@ -12,6 +12,26 @@ export const routeAliases={
  'collections/color-duos':'products/td02-color-duos','collections/aqua-tones':'products/td03-aqua-tones'
 };
 export const canonicalRoute=route=>routeAliases[route]||route;
+// Content edits have their own dates; do not replace them with audit/run dates.
+// Care wording: 2026-11-07; material/testing integration: 2026-11-25 run evidence.
+const contentModifiedDates={
+ 'guides/care':'2026-11-25',
+ 'guides/testing':'2026-11-25',
+ // T11: the localized catalog lead was edited; other bodies stay unchanged.
+ products:'2026-11-20',
+ // T14: existing category guide and collection comparison expanded.
+ 'guides/liquid-sensory-tiles':'2026-11-23',
+ 'shop/compare':'2026-11-23',
+ // T12: classroom links and school selection/activities edited together.
+ schools:'2026-11-21',
+ 'products/td01-animal-discovery':'2026-11-21',
+ 'products/td02-color-duos':'2026-11-21',
+ 'products/td03-aqua-tones':'2026-11-21',
+ 'play-ideas/color-command':'2026-11-21',
+ 'play-ideas/follow-my-path':'2026-11-21',
+ 'play-ideas/adventure-trail':'2026-11-21'
+};
+export const contentModifiedOn=route=>contentModifiedDates[canonicalRoute(route)]||siteConfig.reviewedOn;
 export function seoInfo(locale,route,page,products,ideas){
  const zh=locale==='zh',product=products.find(p=>route===`products/${p.id}-${p.slug}`),idea=ideas.find(i=>route===`play-ideas/${i.id}`);
  const labels={
@@ -26,7 +46,7 @@ export function seoInfo(locale,route,page,products,ideas){
  return {title:brandedTitle(override?.title||title),description:override?.description||labels[route]?.[1]||page.description,image,url:localizedUrl(locale,canonicalRoute(route)),languages:languageAlternates(canonicalRoute(route))};
 }
 export function structuredGraph(locale,route,page,products,ideas,channels){
- const info=seoInfo(locale,route,page,products,ideas),origin=siteConfig.origins[locale],identity=companyIdentity;
+ const info=seoInfo(locale,route,page,products,ideas),origin=siteConfig.origin,identity=companyIdentity;
  const organization={
   '@type':'Organization','@id':`${siteConfig.origin}/#organization`,name:identity.brand,
   legalName:identity.legalName,alternateName:identity.chineseLegalName,foundingDate:identity.foundingDate,
@@ -57,10 +77,10 @@ export function structuredGraph(locale,route,page,products,ideas,channels){
  if(route==='about')webpage.mainEntity={'@id':organization['@id']};
  const idea=ideas.find(i=>route===`play-ideas/${i.id}`);
  if(idea||guideRoutes.includes(route)){
-  graph.push({'@type':'Article','@id':`${info.url}#article`,headline:info.title,description:info.description,author:{'@id':organization['@id']},publisher:{'@id':organization['@id']},mainEntityOfPage:{'@id':webpage['@id']},image:`${origin}${info.image}`,...(guideRoutes.includes(route)?{dateModified:siteConfig.reviewedOn}:{}),about:(idea?.productIds||testingEvidence.models.map(m=>m.toLowerCase())).map(id=>{const p=products.find(p=>p.id===id);return {'@id':`${localizedUrl(locale,`products/${p.id}-${p.slug}`)}#product`};})});
+  graph.push({'@type':'Article','@id':`${info.url}#article`,headline:info.title,description:info.description,author:{'@id':organization['@id']},publisher:{'@id':organization['@id']},mainEntityOfPage:{'@id':webpage['@id']},image:`${origin}${info.image}`,...(guideRoutes.includes(route)||Object.hasOwn(contentModifiedDates,canonicalRoute(route))?{dateModified:contentModifiedOn(route)}:{}),about:(idea?.productIds||testingEvidence.models.map(m=>m.toLowerCase())).map(id=>{const p=products.find(p=>p.id===id);return {'@id':`${localizedUrl(locale,`products/${p.id}-${p.slug}`)}#product`};})});
  }
  return graph;
 }
 export function sitemapEntries(locale,routes){
- return [...new Set(routes)].filter(route=>!routeAliases[route]).map(route=>({url:localizedUrl(locale,route),alternates:{languages:languageAlternates(route)},...(guideRoutes.includes(route)||['about','products','shop/compare'].includes(route)?{lastModified:siteConfig.reviewedOn}:{})}));
+ return [...new Set(routes)].filter(route=>!routeAliases[route]).map(route=>({url:localizedUrl(locale,route),alternates:{languages:languageAlternates(route)},...(guideRoutes.includes(route)||Object.hasOwn(contentModifiedDates,canonicalRoute(route))||['about','products','shop/compare'].includes(route)?{lastModified:contentModifiedOn(route)}:{})}));
 }

@@ -8,7 +8,7 @@ test('HTTP public pages, crawler files, assets and APIs preserve path and query 
   assert.equal(target(path,'bijoyism.cc','http'),'https://bijoyism.cc'+path);
  }
  assert.equal(target('/en/?x=1','www.bijoyism.cc','http'),'https://bijoyism.cc/en/?x=1');
- assert.equal(target('/?x=1','bijoyism.cn','http'),'https://bijoyism.cc/zh/?x=1');
+ assert.equal(target('/?x=1','bijoyism.cn','http'),'https://bijoyism.cn/?x=1');
  assert.equal(target('/?x=1','bijoyism.cc','http'),'https://bijoyism.cc/?x=1');
 });
 

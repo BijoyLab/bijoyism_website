@@ -10,8 +10,8 @@ export function httpsRedirectUrl(url,headers){
  const forwarded=headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase();
  const protocol=forwarded||url.protocol.replace(':','');
  if(protocol!=='http')return null;
- const destination=new URL(siteConfig.origin);
- destination.pathname=host.endsWith('bijoyism.cn')&&url.pathname==='/'?'/zh/':url.pathname;
+ const destination=new URL(`https://${host.replace(/^www\./,'')}`);
+ destination.pathname=url.pathname;
  destination.search=url.search;
  return destination;
 }

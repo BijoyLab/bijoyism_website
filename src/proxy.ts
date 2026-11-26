@@ -12,21 +12,16 @@ export default function proxy(request: NextRequest) {
   const secureUrl = httpsRedirectUrl(request.nextUrl, request.headers);
   if (secureUrl) return NextResponse.redirect(secureUrl, 308);
   const host = request.headers.get('host')?.split(':')[0].toLowerCase() || '';
-  if (host === 'www.bijoyism.cc' || host === 'www.bijoyism.cn' || host === 'bijoyism.cn') {
+  if (host === 'www.bijoyism.cc' || host === 'www.bijoyism.cn') {
     const url = request.nextUrl.clone();
-    url.host = 'bijoyism.cc'; url.port = ''; url.protocol = 'https:';
-    if (host.endsWith('bijoyism.cn') && url.pathname === '/') url.pathname = '/zh/';
-    // The .cn fallback is temporary; it only works once a request reaches this app.
+    url.host = host.endsWith('.cn') ? 'bijoyism.cn' : 'bijoyism.cc'; url.port = ''; url.protocol = 'https:';
     const response = NextResponse.redirect(url, 308);
     response.headers.set('Cache-Control', 'public, max-age=3600');
     return response;
   }
   if (request.nextUrl.pathname === '/' && /^bijoyism\.(cn|cc)$/.test(host)) {
-    const country = request.headers.get('cf-ipcountry');
-    const preferred = request.cookies.get('NEXT_LOCALE')?.value;
-    const marketLocale = country === 'CN' ? 'zh' : country && country !== 'XX' ? 'en' : hostLocale(host);
-    const locale = preferred === 'en' || preferred === 'zh' ? preferred : marketLocale;
-    const url = new URL(`/${locale}/`, siteConfig.origins[marketLocale]);
+    const locale = hostLocale(host);
+    const url = new URL(`/${locale}/`, siteConfig.origins[locale]);
     url.search = request.nextUrl.search;
     const response = NextResponse.redirect(url, 307);
     response.headers.set('Cache-Control', 'private, no-store');

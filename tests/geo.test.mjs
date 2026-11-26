@@ -40,17 +40,17 @@ test('product schema separates real SKU, model and ASIN with exact dimensions',(
   assert.equal(graph.find(x=>x['@type']==='BreadcrumbList').itemListElement.length,3);
  }
 });
-test('temporary single-domain sitemaps contain both languages and no unavailable cn targets',()=>{
+test('language sitemaps and structured data use their matching canonical domains',()=>{
  const routes=getRoutes(products,playIdeas);
  for(const lang of ['en','zh']){
-  const entries=sitemapEntries(lang,routes),host='bijoyism.cc';
+  const entries=sitemapEntries(lang,routes),host=lang==='zh'?'bijoyism.cn':'bijoyism.cc';
   assert.equal(new Set(entries.map(x=>x.url)).size,entries.length);
   for(const entry of entries){
    assert.equal(new URL(entry.url).hostname,host);
    const path=new URL(entry.url).pathname.split('/').slice(2).filter(Boolean).join('/');
    assert.ok(!routeAliases[path]);
    assert.equal(new URL(entry.alternates.languages.en).hostname,'bijoyism.cc');
-   assert.equal(new URL(entry.alternates.languages['zh-CN']).hostname,'bijoyism.cc');
+   assert.equal(new URL(entry.alternates.languages['zh-CN']).hostname,'bijoyism.cn');
    assert.ok(entry.alternates.languages['zh-CN'].includes('/zh/'));
   }
  }
@@ -58,7 +58,8 @@ test('temporary single-domain sitemaps contain both languages and no unavailable
  assert.equal(new Set(entries.map(x=>x.url)).size,entries.length);
  for(const lang of ['en','zh'])for(const route of routes){
   const page=renderPage({lang,route,products,channels,ideas:playIdeas});
-  assert.ok(!JSON.stringify(structuredGraph(lang,route,page,products,playIdeas,channels)).includes('https://bijoyism.cn'));
+  const expectedHost=lang==='zh'?'bijoyism.cn':'bijoyism.cc';
+  assert.ok(JSON.stringify(structuredGraph(lang,route,page,products,playIdeas,channels)).includes(`https://${expectedHost}/`));
  }
 });
 test('tracking preserves ASIN and rejects malformed or unrelated events',()=>{

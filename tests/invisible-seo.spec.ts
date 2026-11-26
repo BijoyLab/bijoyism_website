@@ -37,7 +37,7 @@ test('crawler files, parameters, real 404 and redirect normalization',async({req
  expect(sitemap.status()).toBe(200);
  const xml=await sitemap.text();
  expect([...xml.matchAll(/<loc>/g)]).toHaveLength(baseline.length);
- expect(xml).not.toContain('https://bijoyism.cn');
+ expect(xml).toContain('<loc>https://bijoyism.cn/zh/guides/testing/</loc>');
  const missing=await request.get('/en/nonexistent-seo-audit-20261021/');
  expect(missing.status()).toBe(404);
  expect(await missing.text()).toContain('noindex');
