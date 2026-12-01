@@ -1,5 +1,3 @@
-import {siteConfig} from './site-config.js';
-
 const publicHosts=new Set(['bijoyism.cc','www.bijoyism.cc','bijoyism.cn','www.bijoyism.cn']);
 
 // The hosting edge must overwrite X-Forwarded-Proto with the visitor protocol.

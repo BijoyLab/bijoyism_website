@@ -17,6 +17,7 @@ const careCopyHashes=read('./fixtures/care-copy-hashes-2026-11-07.json');
 const purchasePrivacyHashes=read('./fixtures/purchase-privacy-hashes-2026-11-13.json');
 const coreCatalogHashes=read('./fixtures/core-catalog-hashes-2026-11-20.json');
 const classroomPathsHashes=read('./fixtures/classroom-paths-hashes-2026-11-21.json');
+const familyCopyHashes=read('./fixtures/family-copy-hashes-2026-12-01.json');
 const careTestingHashes=read('./fixtures/care-testing-hashes-2026-11-25.json');
 const categoryComparisonHashes=read('./fixtures/category-comparison-hashes-2026-11-23.json');
 const products=read('../src/site/data/products.json'),channels=read('../src/site/data/purchase-channels.json');
@@ -39,7 +40,7 @@ test('original body stays unchanged outside the approved review wall and catalog
   // T11 changes only the localized catalog lead; preserve all other bodies.
   // T12 scope: school page plus three product and three curated activity pages.
   // T14 adds setup/selection content only to the category and comparison routes.
-  const expected=careTestingHashes[`${row.locale}/${row.route}`]||categoryComparisonHashes[`${row.locale}/${row.route}`]||classroomPathsHashes[`${row.locale}/${row.route}`]||coreCatalogHashes[`${row.locale}/${row.route}`]||purchasePrivacyHashes[`${row.locale}/${row.route}`]||careCopyHashes[`${row.locale}/${row.route}`]||noAuditNotices[`${row.locale}/${row.route}`]||(row.route==='products'?catalogShell[row.locale]:row.bodyHash);
+  const expected=familyCopyHashes[`${row.locale}/${row.route}`]||careTestingHashes[`${row.locale}/${row.route}`]||categoryComparisonHashes[`${row.locale}/${row.route}`]||classroomPathsHashes[`${row.locale}/${row.route}`]||coreCatalogHashes[`${row.locale}/${row.route}`]||purchasePrivacyHashes[`${row.locale}/${row.route}`]||careCopyHashes[`${row.locale}/${row.route}`]||noAuditNotices[`${row.locale}/${row.route}`]||(row.route==='products'?catalogShell[row.locale]:row.bodyHash);
   assert.equal(createHash('sha256').update(original).digest('hex'),expected,row.url);
  }
 });

@@ -15,6 +15,7 @@ export const canonicalRoute=route=>routeAliases[route]||route;
 // Content edits have their own dates; do not replace them with audit/run dates.
 // Care wording: 2026-11-07; material/testing integration: 2026-11-25 run evidence.
 const contentModifiedDates={
+ families:'2026-12-01',
  'guides/care':'2026-11-25',
  'guides/testing':'2026-11-25',
  // T11: the localized catalog lead was edited; other bodies stay unchanged.

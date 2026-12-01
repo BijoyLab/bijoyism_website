@@ -6,9 +6,22 @@ import {playIdeas} from '../src/site/play-content.js';
 import {structuredGraph,sitemapEntries,routeAliases} from '../src/site/seo.js';
 import {testingEvidence} from '../src/site/evidence.js';
 import {purchaseDestination} from '../src/site/purchase-links.js';
+import {languageUrl,marketLocale} from '../src/site/site-config.js';
 import {validatePurchaseEvent} from '../src/server/purchase-events.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url),'utf8'));
 const products=read('../src/site/data/products.json'),channels=read('../src/site/data/purchase-channels.json');
+test('language switching preserves the current host',()=>{
+ globalThis.window={location:{hostname:'bijoyism.cc'}};
+ assert.equal(languageUrl('zh','about','?from=nav','#company-facts'),'/zh/about/?from=nav#company-facts');
+ assert.equal(languageUrl('en','about'),'/en/about/');
+ delete globalThis.window;
+});
+test('root market selection uses China country signals and host fallback',()=>{
+ assert.equal(marketLocale('bijoyism.cc','CN'),'zh');
+ assert.equal(marketLocale('bijoyism.cn','US'),'en');
+ assert.equal(marketLocale('bijoyism.cn','XX'),'zh');
+ assert.equal(marketLocale('bijoyism.cc','XX'),'en');
+});
 // Use live project truth locally and a reviewed public-field snapshot in standalone CI.
 const truthUrl=new URL('../../../Product/00-core/product-facts.compact.json',import.meta.url);
 const snapshot=read('./fixtures/product-compliance.json');

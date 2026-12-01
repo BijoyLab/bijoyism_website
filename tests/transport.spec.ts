@@ -13,7 +13,7 @@ test('production HTTP requests redirect permanently, without losing paths or par
  // Each host has a stable default language.
  const secureRoot=await request.get('/?utm_source=gsc',{headers:{host:'bijoyism.cc','x-forwarded-proto':'https','cf-ipcountry':'CN'},maxRedirects:0});
  expect(secureRoot.status()).toBe(307);
- expect(secureRoot.headers().location).toBe('https://bijoyism.cc/en/?utm_source=gsc');
+  expect(secureRoot.headers().location).toBe('https://bijoyism.cn/zh/?utm_source=gsc');
  const cnRoot=await request.get('/?utm_source=gsc',{headers:{host:'bijoyism.cn','x-forwarded-proto':'https'},maxRedirects:0});
  expect(cnRoot.headers().location).toBe('https://bijoyism.cn/zh/?utm_source=gsc');
 });

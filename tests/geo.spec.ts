@@ -43,10 +43,14 @@ test('two-domain discovery and host language defaults preserve query strings', a
   }
   const china = await request.get('/?utm_source=test', { headers: { host: 'bijoyism.cn', 'x-forwarded-proto': 'https' }, maxRedirects: 0 });
   expect(china.headers().location).toBe('https://bijoyism.cn/zh/?utm_source=test');
+  const chinaFromCc = await request.get('/?utm_source=test', { headers: { host: 'bijoyism.cc', 'cf-ipcountry': 'CN', 'x-forwarded-proto': 'https' }, maxRedirects: 0 });
+  expect(chinaFromCc.headers().location).toBe('https://bijoyism.cn/zh/?utm_source=test');
+  const overseasFromCn = await request.get('/?utm_source=test', { headers: { host: 'bijoyism.cn', 'cf-ipcountry': 'US', 'x-forwarded-proto': 'https' }, maxRedirects: 0 });
+  expect(overseasFromCn.headers().location).toBe('https://bijoyism.cc/en/?utm_source=test');
   const overseas = await request.get('/?utm_source=test', { headers: { host: 'bijoyism.cc', 'x-forwarded-proto': 'https' }, maxRedirects: 0 });
   expect(overseas.headers().location).toBe('https://bijoyism.cc/en/?utm_source=test');
   for (const host of ['bijoyism.cn', 'www.bijoyism.cn']) {
-    const response = await request.get('/zh/about/?source=old', { headers: { host }, maxRedirects: 0 });
+    const response = await request.get('/zh/about/?source=old', { headers: { host, 'x-forwarded-proto': 'https' }, maxRedirects: 0 });
     expect(response.status()).toBe(host.startsWith('www.') ? 308 : 200);
     if (host.startsWith('www.')) expect(response.headers().location).toBe('https://bijoyism.cn/zh/about/?source=old');
     else expect(await response.text()).toContain('rel="canonical" href="https://bijoyism.cn/zh/about/"');

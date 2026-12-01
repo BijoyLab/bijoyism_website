@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { playRedirects } from "./site/play-content";
 import { routeAliases } from "./site/seo";
-import { hostLocale, siteConfig } from "./site/site-config";
+import { marketLocale, siteConfig } from "./site/site-config";
 import { httpsRedirectUrl } from "./site/transport";
 
 const internationalize = createMiddleware(routing);
@@ -20,7 +20,7 @@ export default function proxy(request: NextRequest) {
     return response;
   }
   if (request.nextUrl.pathname === '/' && /^bijoyism\.(cn|cc)$/.test(host)) {
-    const locale = hostLocale(host);
+    const locale = marketLocale(host, request.headers.get('cf-ipcountry') || '');
     const url = new URL(`/${locale}/`, siteConfig.origins[locale]);
     url.search = request.nextUrl.search;
     const response = NextResponse.redirect(url, 307);
